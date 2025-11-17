@@ -55,14 +55,13 @@ char	*ft_add_buffer(char *save, char *buffer, ssize_t n_bytes)
 	return (save);
 }
 
-char	*put_last_line(char *save)
+char	*put_last_line(char **save)
 {
 	char	*res;
 
-	res = ft_strdup(save);
-	if (!res)
-		return (NULL);
-	free(save);
+	res = ft_strdup(*save);
+	free(*save);
+	*save = NULL;
 	return (res);
 }
 
@@ -73,11 +72,11 @@ char	*get_next_line(int fd)
 	ssize_t		n_bytes;
 	ssize_t		nl_index;
 
-	if (save && save[0] && ft_nl_in_save(save) != -1)
-		return (ft_return_and_clean(&save, ft_nl_in_save(save)));
-	n_bytes = ft_read_file(fd, buffer, BUFFER_SIZE);
 	nl_index = ft_nl_in_save(save);
-	while (nl_index == -1 && n_bytes > 0)
+	if (nl_index != -1)
+    	return ft_return_and_clean(&save, nl_index);
+	n_bytes = ft_read_file(fd, buffer, BUFFER_SIZE);
+	while (n_bytes > 0)
 	{
 		save = ft_add_buffer(save, buffer, n_bytes);
 		if (!save)
@@ -90,8 +89,7 @@ char	*get_next_line(int fd)
 	if (nl_index != -1)
 		return (ft_return_and_clean(&save, nl_index));
 	if (save != NULL && save[0] != '\0')
-		return (put_last_line(save));
-	free(save);
+		return (put_last_line(&save));
 	return (NULL);
 }
 
