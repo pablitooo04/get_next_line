@@ -6,11 +6,11 @@
 /*   By: pdauga <pdauga@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/17 10:07:49 by pdauga            #+#    #+#             */
-/*   Updated: 2025/11/17 12:58:45 by pdauga           ###   ########.fr       */
+/*   Updated: 2025/11/20 14:36:00 by pdauga           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "get_next_line.h"
+#include "get_next_line_bonus.h"
 
 size_t	ft_strlen(const char *str)
 {
@@ -86,7 +86,7 @@ void	*ft_memcpy(void *dest, const void *src, size_t n)
 	return (dest);
 }
 
-ssize_t	ft_nl_in_save(char *save)
+ssize_t	ft_nl(char *save)
 {
 	ssize_t	i;
 

@@ -6,21 +6,13 @@
 /*   By: pdauga <pdauga@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/17 10:07:39 by pdauga            #+#    #+#             */
-/*   Updated: 2025/11/17 16:48:29 by pdauga           ###   ########.fr       */
+/*   Updated: 2025/11/24 12:11:35 by pdauga           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-ssize_t	ft_read_file(int fd, char *buffer, ssize_t buffer_size)
-{
-	ssize_t	n_bytes;
-
-	n_bytes = read(fd, buffer, buffer_size);
-	return (n_bytes);
-}
-
-char	*ft_return_and_clean(char **save, ssize_t nl_index)
+static char	*ft_re_and_clean(char **save, ssize_t nl_index)
 {
 	char	*res;
 	char	*temp;
@@ -31,17 +23,18 @@ char	*ft_return_and_clean(char **save, ssize_t nl_index)
 	ft_memcpy(res, *save, nl_index + 1);
 	res[nl_index + 1] = '\0';
 	temp = ft_strdup(&(*save)[nl_index + 1]);
-	if (!temp)
-	{
-		free(res);
-		return (NULL);
-	}
 	free(*save);
-	*save = temp;
+	if (!temp || temp[0] == '\0')
+	{
+		free(temp);
+		*save = NULL;
+	}
+	else
+		*save = temp;
 	return (res);
 }
 
-char	*ft_add_buffer(char *save, char *buffer, ssize_t n_bytes)
+static char	*ft_add_buffer(char *save, char *buffer, ssize_t n_bytes)
 {
 	char	*temp;
 
@@ -55,7 +48,7 @@ char	*ft_add_buffer(char *save, char *buffer, ssize_t n_bytes)
 	return (save);
 }
 
-char	*put_last_line(char **save)
+static char	*put_last_line(char **save)
 {
 	char	*res;
 
@@ -65,39 +58,56 @@ char	*put_last_line(char **save)
 	return (res);
 }
 
-char	*get_next_line(int fd)
+static char	*ft_return_values(int flag, char *buffer, char **save, int fd)
 {
-	char		buffer[BUFFER_SIZE];
-	static char	*save;
-	ssize_t		n_bytes;
-	ssize_t		nl_index;
-
-	nl_index = ft_nl_in_save(save);
-	if (nl_index != -1)
-    	return ft_return_and_clean(&save, nl_index);
-	n_bytes = ft_read_file(fd, buffer, BUFFER_SIZE);
-	while (n_bytes > 0)
+	free(buffer);
+	if (flag == 1)
 	{
-		save = ft_add_buffer(save, buffer, n_bytes);
-		if (!save)
-			return (NULL);
-		nl_index = ft_nl_in_save(save);
-		if (nl_index != -1)
-			return (ft_return_and_clean(&save, nl_index));
-		n_bytes = ft_read_file(fd, buffer, BUFFER_SIZE);
+		return (ft_re_and_clean(&(save[fd]), ft_nl(save[fd])));
 	}
-	if (nl_index != -1)
-		return (ft_return_and_clean(&save, nl_index));
-	if (save != NULL && save[0] != '\0')
-		return (put_last_line(&save));
+	else if (flag == 2)
+	{
+		return (put_last_line(&(save[fd])));
+	}
 	return (NULL);
 }
+
+char	*get_next_line(int fd)
+{
+	char		*buffer;
+	static char	*save[1024];
+	ssize_t		n_bytes;
+
+	buffer = malloc(BUFFER_SIZE);
+	if (ft_nl(save[fd]) != -1)
+		return (ft_return_values(1, buffer, save, fd));
+	n_bytes = read(fd, buffer, BUFFER_SIZE);
+	while (n_bytes > 0)
+	{
+		save[fd] = ft_add_buffer(save[fd], buffer, n_bytes);
+		if (ft_nl(save[fd]) != -1)
+			return (ft_return_values(1, buffer, save, fd));
+		n_bytes = read(fd, buffer, BUFFER_SIZE);
+	}
+	if (n_bytes < 0 && save[fd])
+		free(save[fd]);
+	if (ft_nl(save[fd]) != -1 && n_bytes != -1)
+		return (ft_return_values(1, buffer, save, fd));
+	if (save[fd] != NULL && save[fd][0] != '\0' && n_bytes != -1)
+		return (ft_return_values(2, buffer, save, fd));
+	save[fd] = NULL;
+	free(buffer);
+	return (NULL);
+}
+/*#include <stdio.h>
+#include <fcntl.h>
 
 int	main(int ac, char **av)
 {
 	int		i;
 	char	*res;
 	int		fd;
+	char	*res2;
 
 	i = 0;
 	if (ac != 3)
@@ -110,14 +120,17 @@ int	main(int ac, char **av)
 			res = get_next_line(fd);
 			if (!res)
 			{
-				printf("%d\n", i);
+				printf("======NULL à la ligne%d======\n", i);
+				free(res);
 				break ;
 			}
-			printf("%s",res);
-			if (res)
+			else
+			{
+				printf("%d\t:|%s", i, res);
 				free(res);
+			}
 		}
 	}
 	close(fd);
 	return (0);
-}
+}*/
