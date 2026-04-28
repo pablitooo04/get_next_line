@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_bonus.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pdauga <pdauga@student.42.fr>              +#+  +:+       +#+        */
+/*   By: pdauga <pdauga@student.42lyon.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/17 10:07:39 by pdauga            #+#    #+#             */
-/*   Updated: 2025/11/24 12:11:40 by pdauga           ###   ########.fr       */
+/*   Updated: 2026/04/28 17:09:27 by pdauga           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,6 +131,8 @@ int	main(int ac, char **av)
 			}
 		}
 	}
+	else
+		printf("Error opening file\n");
 	close(fd);
 	return (0);
 }*/

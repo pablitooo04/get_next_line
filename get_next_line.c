@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: pdauga <pdauga@student.42.fr>              +#+  +:+       +#+        */
+/*   By: pdauga <pdauga@student.42lyon.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/17 10:07:39 by pdauga            #+#    #+#             */
-/*   Updated: 2025/11/24 12:11:35 by pdauga           ###   ########.fr       */
+/*   Updated: 2026/04/28 17:08:50 by pdauga           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,7 +99,10 @@ char	*get_next_line(int fd)
 	free(buffer);
 	return (NULL);
 }
-/*#include <stdio.h>
+// Uncomment the main function to test the get_next_line function with a filename and a number of lines to read.
+
+/*
+#include <stdio.h>
 #include <fcntl.h>
 
 int	main(int ac, char **av)
@@ -131,6 +134,8 @@ int	main(int ac, char **av)
 			}
 		}
 	}
+	else
+		printf("Error opening file\n");
 	close(fd);
 	return (0);
 }*/
